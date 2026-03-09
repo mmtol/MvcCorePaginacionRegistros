@@ -107,6 +107,38 @@ namespace MvcCorePaginacionRegistros.Controllers
             }
         }
 
+        public async Task<IActionResult> Details(long? posicion, int iddept)
+        {
+            if (posicion == null)
+            {
+                posicion = 1;
+            }
+
+            Departamento dept = await repo.FindDepartamentoAsync(iddept);
+            ModelEmpleadoOficio model = await repo.GetEmpleadosPaginacion1Async(posicion.Value, iddept);
+            ViewData["REGISTROS"] = model.NumRegistros;
+            ViewData["EMPLEADOS"] = model.Empleados;
+
+            long siguiente = posicion.Value + 1;
+            if (siguiente > model.NumRegistros)
+            {
+                siguiente = model.NumRegistros;
+            }
+            long anterior = posicion.Value - 1;
+            if (anterior < 1)
+            {
+                anterior = 1;
+            }
+
+            ViewData["ULTIMO"] = model.NumRegistros;
+            ViewData["SIGUIENTE"] = siguiente;
+            ViewData["ANTERIOR"] = anterior;
+
+            ViewData["NUMPAGINA"] = posicion;
+
+            return View(dept);
+        }
+
         [HttpPost]
         public async Task<IActionResult> EmpleadosOficio(string oficio)
         {

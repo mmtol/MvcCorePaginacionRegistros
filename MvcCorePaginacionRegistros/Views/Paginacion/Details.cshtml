@@ -1,0 +1,85 @@
+﻿@model Departamento
+@{
+    long numRegistros = (long)ViewData["REGISTROS"];
+    List<Empleado> empleados = new List<Empleado>();
+    empleados = (List<Empleado>)ViewData["EMPLEADOS"];
+}
+
+<h1 style="color:blue">Empleados Registro Departamento</h1>
+
+<table class="table table-bordered">
+    <tr>
+        <td>Id Departamento: @Model.IdDepartamento</td>
+    </tr>
+    <tr>
+        <td>Nombre: @Model.Nombre</td>
+    </tr>
+    <tr>
+        <td>Localidad: @Model.Localidad</td>
+    </tr>
+</table>
+
+<hr />
+<h2>Registro @ViewData["NUMPAGINA"] de @numRegistros</h2>
+
+<div>
+    <ul class="list-group list-group-horizontal">
+        <li class="list-group-item">
+            <a asp-controller="Paginacion"
+               asp-action="Details"
+               asp-route-posicion="1"
+                asp-route-iddept=@Model.IdDepartamento>
+                Primero
+            </a>
+        </li>
+        <li class="list-group-item">
+            <a asp-controller="Paginacion"
+               asp-action="Details"
+               asp-route-posicion="@ViewData["ANTERIOR"]"
+               asp-route-iddept=@Model.IdDepartamento>
+                Anterior
+            </a>
+        </li>
+        <li class="list-group-item">
+            <a asp-controller="Paginacion"
+               asp-action="Details"
+               asp-route-posicion="@ViewData["SIGUIENTE"]"
+               asp-route-iddept=@Model.IdDepartamento>
+                Siguiente
+            </a>
+        </li>
+        <li class="list-group-item">
+            <a asp-controller="Paginacion"
+               asp-action="Details"
+               asp-route-posicion="@ViewData["ULTIMO"]"
+               asp-route-iddept=@Model.IdDepartamento>
+                Ultimo
+            </a>
+        </li>
+    </ul>
+</div>
+<hr />
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Apellido</th>
+            <th>Oficio</th>
+            <th>Salario</th>
+            <th>Dept</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (Empleado emp in empleados)
+        {
+            <tr>
+                <td>@emp.IdEmpleado</td>
+                <td>@emp.Apellido</td>
+                <td>@emp.Oficio</td>
+                <td>@emp.Salario</td>
+                <td>@emp.IdDepartamento</td>
+            </tr>
+        }
+    </tbody>
+</table>

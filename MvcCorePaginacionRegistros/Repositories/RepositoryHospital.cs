@@ -52,6 +52,20 @@ as
 	where OFICIO = @oficio) QUERY
 	where (QUERY.POSICION >= @posicion and QUERY.POSICION < (@posicion + 3))
 go
+
+create or alter procedure SP_EMPLEADOS_PAG1
+(@posicion int, @iddept nvarchar(50), @registros int out)
+as
+	select @registros = count(EMP_NO) from EMP
+	where DEPT_NO = @iddept;
+	select EMP_NO, APELLIDO, OFICIO, SALARIO, DEPT_NO 
+	from 
+	(select cast(ROW_NUMBER() over (order by APELLIDO) as int) 
+	as POSICION, EMP_NO, APELLIDO, OFICIO, SALARIO, DEPT_NO
+	from EMP
+	where DEPT_NO = @iddept) QUERY
+	where (QUERY.POSICION >= @posicion and QUERY.POSICION < (@posicion + 1))
+go
 */
 #endregion
 
@@ -64,6 +78,20 @@ namespace MvcCorePaginacionRegistros.Repositories
         public RepositoryHospital(HospitalContext context)
         {
             this.context = context;
+        }
+
+        public async Task<List<Departamento>> GetDepartamentosAsync()
+        {
+            return await this.context.Departamentos.ToListAsync();
+        }
+
+        public async Task<Departamento> FindDepartamentoAsync(int idDept)
+        {
+            var consulta = from datos in this.context.Departamentos
+                           where datos.IdDepartamento == idDept
+                           select datos;
+
+            return await consulta.FirstOrDefaultAsync();
         }
 
         public async Task<int> GetNumeroRegistrosVistaDepartamentosAsync()
@@ -129,6 +157,25 @@ namespace MvcCorePaginacionRegistros.Repositories
             pamRegistros.Direction = ParameterDirection.Output;
 
             var consulta = context.Empleados.FromSqlRaw(sql, pamPosicion, pamOficio, pamRegistros);
+            List<Empleado> emps = await consulta.ToListAsync();
+            long numRegistros = (long)pamRegistros.Value;
+
+            ModelEmpleadoOficio model = new ModelEmpleadoOficio();
+            model.Empleados = emps;
+            model.NumRegistros = numRegistros;
+
+            return model;
+        }
+
+        public async Task<ModelEmpleadoOficio> GetEmpleadosPaginacion1Async(long posicion, int iddept)
+        {
+            string sql = "SP_EMPLEADOS_PAG1 @posicion, @iddept, @registros out";
+            SqlParameter pamPosicion = new SqlParameter("@posicion", posicion);
+            SqlParameter pamIdDept = new SqlParameter("@iddept", iddept);
+            SqlParameter pamRegistros = new SqlParameter("@registros", 0);
+            pamRegistros.Direction = ParameterDirection.Output;
+
+            var consulta = context.Empleados.FromSqlRaw(sql, pamPosicion, pamIdDept, pamRegistros);
             List<Empleado> emps = await consulta.ToListAsync();
             long numRegistros = (long)pamRegistros.Value;
 
